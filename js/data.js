@@ -83,7 +83,7 @@ const COURSES = [
             choices: [
               "He was a university student, about twenty years old",
               "He was an active-duty soldier stationed in Hiroshima",
-              "He was a schoolteacher at a local elementary school",
+              "He was a school teacher at a local elementary school",
               "He was a physician working at a city hospital"
             ],
             correct: 0
@@ -164,17 +164,22 @@ const COURSES = [
           {
             q: "After identifying the American victims, what did Mori go on to do?",
             choices: [
-              "He kept his findings private and took no further action",
-              "He published his findings anonymously and stopped there",
+              "He submitted his findings to the U.S. government and left it to officials to notify the families",
               "He reached out directly to the victims' American families",
-              "He petitioned only the Japanese government for compensation"
+              "He worked through the Red Cross to have the families notified on his behalf",
+              "He published his research in an academic journal and left further outreach to historians"
             ],
-            correct: 2
+            correct: 1
           },
           {
-            q: "Like Tsuboi, Mori also had a significant encounter in 2016 with which figure?",
-            choices: ["The reigning Pope", "President Barack Obama", "The United Nations Secretary-General", "The Emperor of Japan"],
-            correct: 1
+            q: "What broader principle did Mori articulate about how he came to view the American, British, and Dutch victims he researched?",
+            choices: [
+              "That they should be remembered simply as fellow human beings, not as enemies or representatives of hostile nations",
+              "That his own experience as a Japanese survivor gave him a unique standing to speak on behalf of these foreign victims",
+              "That returning the remains and information to each family fulfilled a moral debt Japan owed because of the war",
+              "That the effort mainly showed how Japan's wartime enemies had suffered comparable losses to Japan's own"
+            ],
+            correct: 0
           }
         ]
       },
@@ -187,20 +192,20 @@ const COURSES = [
           {
             q: "Why was public discussion of Hiroshima's atomic bomb damage suppressed in the years right after 1945?",
             choices: [
-              "There was simply no public interest in the topic",
+              "There was no public interest in the topic, due to other pressing socio-economic issues",
               "GHQ occupation authorities imposed censorship on such content",
               "All relevant records had been destroyed in the bombing itself",
-              "The Japanese government banned it independently, without outside pressure"
+              "The Japanese government banned it independently"
             ],
             correct: 1
           },
           {
             q: "What 1954 event is described as the spark for Japan's large-scale anti-nuclear movement?",
             choices: [
-              "The outbreak of the Korean War",
+              "The outbreak of the Korean War and fear of the conflict spreading to Japan",
               "The Daigo Fukuryu Maru fishing boat's exposure to a US hydrogen bomb test",
-              "The signing of the Suez Canal agreement",
-              "A renewed bombing threat issued against Tokyo"
+              "The signing of the Suez Canal agreement, sparking post-colonial debate",
+              "A renewed bombing threat issued against Tokyo during the Cold War"
             ],
             correct: 1
           },
@@ -332,10 +337,10 @@ const COURSES = [
           {
             q: "What did the 1991 START I treaty accomplish?",
             choices: [
-              "It banned all nuclear weapons testing worldwide for both countries",
+              "It banned all nuclear weapons testing worldwide for both the US and the Soviet republic",
               "It cut US and Soviet warheads to about six thousand each, with added missile limits",
-              "It formally created the United Nations Security Council structure",
-              "It brought about a formal end to the Korean War"
+              "It formally created the United Nations Security Council structure, allowing further international collaboration",
+              "It brought about a formal end to the Korean War in 1953, ending armament deployment"
             ],
             correct: 1
           },
@@ -345,29 +350,29 @@ const COURSES = [
             correct: 1
           },
           {
-            q: "What ultimately happened to the Comprehensive Test Ban Treaty (CTBT), negotiated starting in 1994?",
-            choices: [
-              "It was quickly ratified by every nuclear-armed state without objection",
-              "It still has not entered into force, due to holdouts like India and the US",
-              "It was fully replaced a few years later by a second START treaty",
-              "It ended up banning civilian nuclear power plants instead of weapons"
-            ],
-            correct: 1
-          },
-          {
-            q: "Which two South Asian countries both conducted nuclear tests in 1998, shocking the world?",
+            q: "Which two Asian countries both conducted nuclear tests in 1998, shocking the world?",
             choices: ["India and Pakistan", "Iran and Iraq", "North and South Korea", "China and Taiwan"],
             correct: 0
           },
           {
-            q: "How did the central focus of nuclear policy shift after the Cold War ended?",
+            q: "In the interview segment with Prof. Scott Sagan, what did non-nuclear-weapon states agree to under the NPT in exchange for nuclear states' pledge to work toward eventual disarmament?",
             choices: [
-              "It shifted away from nuclear issues entirely, toward cyber warfare",
-              "It shifted from superpower arms cuts toward stopping new states from acquiring weapons",
-              "It shifted toward banning conventional weapons instead of nuclear ones",
-              "It shifted toward promoting civilian nuclear energy above all else"
+              "To pay for all IAEA inspections",
+              "Not to seek or acquire nuclear weapons themselves",
+              "To host nuclear weapons in exchange for aid",
+              "To renounce all military alliances"
             ],
             correct: 1
+          },
+          {
+            q: "What point does Sagan make about visiting Hiroshima as a nuclear studies scholar?",
+            choices: [
+              "It reminds him that abstract terms like \"counterforce\" and \"collateral damage\" represent real human beings and real tragedy",
+              "It convinced him that nuclear deterrence theory is outdated and should be replaced entirely by conventional military planning",
+              "It showed him that the historical record actually supports abandoning arms control agreements in favor of unilateral disarmament",
+              "It reinforced his view that nuclear strategy is best understood through statistics and military doctrine rather than individual stories"
+            ],
+            correct: 0
           }
         ]
       }
@@ -432,7 +437,7 @@ const COURSES = [
               "A Pakistani scientist who ran a black-market nuclear technology network",
               "The sitting president of Pakistan at the time",
               "A United Nations weapons inspector assigned to South Asia",
-              "An Indian physicist publicly opposed to proliferation"
+              "A Pakistani physicist publicly opposed to proliferation"
             ],
             correct: 0
           },
@@ -448,7 +453,11 @@ const COURSES = [
           },
           {
             q: "What approach did the international community try against North Korea's and Iran's nuclear programs, with mixed results?",
-            choices: ["A direct military invasion of both countries", "A sustained campaign of economic sanctions", "Offering both countries permanent UN Security Council seats", "Simply ignoring both programs and taking no action"],
+            choices: [
+              "A direct military invasion of both countries", 
+              "A sustained campaign of economic sanctions", 
+              "Offering both countries permanent UN Security Council seats", 
+              "Simply ignoring both programs and taking no action"],
             correct: 1
           },
           {
@@ -481,7 +490,7 @@ const COURSES = [
         questions: [
           {
             q: "Which organization won the Nobel Peace Prize for helping bring about the 2017 nuclear weapons ban treaty?",
-            choices: ["ICAN, the International Campaign to Abolish Nuclear Weapons", "Amnesty International, the global human rights organization", "The International Committee of the Red Cross", "Greenpeace, the international environmental organization"],
+            choices: ["ICAN", "Amnesty International", "The International Committee of the Red Cross", "Greenpeace"],
             correct: 0
           },
           {
@@ -507,17 +516,17 @@ const COURSES = [
           {
             q: "How does the lecturer describe the relationship between the step-by-step diplomatic approach and the normative abolition approach?",
             choices: [
-              "The two approaches are entirely incompatible and mutually exclusive",
+              "The two approaches are incompatible and mutually exclusive, since the normative abolition approach is not gradual",
               "The two approaches are complementary, since the normative goal justifies pursuing gradual reductions",
-              "Only the normative approach has ever achieved any real results",
-              "The step-by-step approach has now been fully abandoned"
+              "Only the normative approach has ever achieved any real results, as the step-by-step approach is too prolonged",
+              "The step-by-step should be prioritized over the normative approach to stage initial changes"
             ],
             correct: 1
           },
           {
             q: "What milestone does the lecturer cite as evidence of a normative restraint on nuclear weapons?",
             choices: [
-              "Nuclear weapons have not been used in war for over seventy years",
+              "Nuclear weapons have not been used in war for several decades",
               "No nation has tested a nuclear device since 1990",
               "Every nuclear-armed state has now cut its arsenal in half",
               "Every nuclear-armed state has signed the 2017 ban treaty"
@@ -541,10 +550,10 @@ const COURSES = [
           {
             q: "According to the lecture, what happened to regional conflicts once the Cold War came to an end?",
             choices: [
-              "They disappeared almost entirely across the world",
+              "They stopped occuring across the world, thanks to peaceful interventions",
               "They became independent of superpower rivalry, breaking out on their own",
-              "They were all quickly resolved through UN mediation",
-              "They became confined almost entirely to Europe"
+              "They were all quickly resolved through UN mediation after US and Russian collaboration started",
+              "They became confined almost entirely to Europe when countries started to destabilize"
             ],
             correct: 1
           },
@@ -576,9 +585,9 @@ const COURSES = [
           {
             q: "What kind of international response does the lecture note in relation to the Rwandan crisis?",
             choices: [
-              "No country offered any response at all",
-              "International efforts to support refugees, including involvement from Japan",
-              "A full-scale military invasion led by NATO forces",
+              "No country offered any response at all, prolonging the conflict",
+              "International efforts to support refugees",
+              "A military invasion led by NATO forces and other African states",
               "A worldwide trade embargo imposed on the region"
             ],
             correct: 1
@@ -592,22 +601,22 @@ const COURSES = [
         status: "ready",
         questions: [
           {
-            q: "How did UN Secretary-General Boutros Boutros-Ghali try to reshape peacekeeping doctrine after the Cold War?",
+            q: "How did former UN Secretary-General Boutros Boutros-Ghali try to reshape peacekeeping doctrine after the Cold War?",
             choices: [
-              "By ending nearly all existing UN peacekeeping missions",
+              "By proposing that peacekeeping missions be limited strictly to humanitarian aid delivery",
               "By pursuing more assertive \"peace enforcement,\" using force rather than staying strictly neutral",
-              "By formally merging UN peacekeeping operations with NATO",
-              "By requiring that the US lead every peacekeeping mission"
+              "By calling for peacekeeping mandates to expire automatically after six months",
+              "By shifting peacekeeping funding to regional organizations instead of the UN"
             ],
             correct: 1
           },
           {
             q: "What incident in Somalia led to a US withdrawal and set back expanded peace-enforcement efforts?",
             choices: [
-              "A smooth, entirely successful ceasefire agreement",
+              "The Mogadishu grain riots, which triggered a full UN troop pullout",
               "The \"Black Hawk Down\" incident, in which US helicopters were shot down",
-              "A veto cast by the UN Security Council",
-              "A famine that brought all military activity to a halt"
+              "The Bardera ceasefire collapse, which ended in a Security Council veto",
+              "The Baidoa famine truce, which halted all military activity"
             ],
             correct: 1
           },
@@ -682,10 +691,10 @@ const COURSES = [
           {
             q: "What is the main focus of Hiroshima-based organizations like UNITAR and JICA when supporting conflict regions?",
             choices: [
-              "Supplying weapons and military equipment directly",
+              "Providing large-scale infrastructure rebuilding through private contractors",
               "Training and human resource development for people from those regions",
-              "Providing unconditional direct cash payments",
-              "Constructing new nuclear power facilities abroad"
+              "Coordinating direct diplomatic negotiations between conflicting governments",
+              "Establishing new international trade agreements for the region"
             ],
             correct: 1
           }
@@ -705,10 +714,10 @@ const COURSES = [
           {
             q: "What are the three main focus areas of UNITAR Hiroshima's training programs, per the interview?",
             choices: [
-              "Military strategy, weapons inspection, and border security",
+              "Disaster response coordination, public health policy, and refugee resettlement logistics",
               "Public administration, entrepreneurship, and support for excluded or marginalized groups",
-              "Agriculture, fishing, and local tourism development",
-              "Nuclear physics, engineering, and medical research"
+              "Climate adaptation planning, renewable energy policy, and water resource management",
+              "Judicial reform, anti-corruption enforcement, and electoral monitoring"
             ],
             correct: 1
           },
@@ -716,19 +725,19 @@ const COURSES = [
             q: "Why has the UN increasingly emphasized conflict prevention (\"sustaining peace\") rather than only post-conflict rebuilding?",
             choices: [
               "Prevention is cheaper and avoids the irreplaceable loss of life that rebuilding cannot undo",
-              "Post-conflict rebuilding was judged to be entirely unnecessary",
-              "The UN had simply run out of rebuilding funds",
-              "Conflict itself was judged to be impossible to prevent"
+              "Post-conflict rebuilding was judged less cost-effective than negotiating new regional trade partnerships",
+              "Member states voted to redirect rebuilding budgets toward peacekeeping troop salaries instead",
+              "Prevention programs were found to integrate more easily with existing development aid frameworks"
             ],
             correct: 0
           },
           {
             q: "What effect does visiting Hiroshima commonly have on trainees from conflict-affected countries?",
             choices: [
-              "It tends to discourage them, since their situations feel too different",
+              "It leads them to focus mainly on Japan's disaster-preparedness systems rather than recovery",
               "It gives them hope that recovery is possible after severe destruction",
-              "It generally has little to no noticeable effect on them",
-              "It often convinces them to permanently relocate to Japan"
+              "It shifts their attention toward pursuing careers in urban planning specifically",
+              "It mainly reinforces interest in nuclear non-proliferation policy over rebuilding"
             ],
             correct: 1
           },
@@ -754,10 +763,10 @@ const COURSES = [
           {
             q: "What distinction did the scholar Johan Galtung draw between two different concepts of peace?",
             choices: [
-              "A distinction between purely domestic peace and international peace",
+              "Passive peace, meaning peace enforced from outside, versus active peace, peace maintained internally",
               "Negative peace, meaning the absence of war, versus positive peace, the absence of structural violence",
-              "A distinction between temporary peace and truly lasting peace",
-              "A distinction between religious peace and secular civic peace"
+              "Formal peace, meaning peace defined by treaties, versus informal peace, peace sustained by custom",
+              "Static peace, meaning peace fixed by borders, versus dynamic peace, peace shaped by trade"
             ],
             correct: 1
           },
@@ -807,35 +816,40 @@ const COURSES = [
           {
             q: "What is the central premise of \"Realism\" as presented in the lecture?",
             choices: [
-              "That a world government can reliably guarantee any nation's safety",
+              "That a world government must reliably guarantee any nation's safety",
               "That the world is divided into states, each relying on its own strength for safety",
-              "That nations naturally cooperate and rarely experience real conflict",
-              "That strong economic ties remove the need for military power"
+              "That international institutions can eventually replace the need for military power",
+              "That strong economic ties will remove the need for military power"
             ],
             correct: 1
           },
           {
             q: "Per Realist thinking, why does each state maintain its own military forces?",
             choices: [
-              "Purely for ceremonial and symbolic national purposes",
+              "Because regional alliances are seen as more reliable than a national military",
               "Because no higher authority, like the UN, can reliably guarantee its safety",
-              "Because international law formally requires every state to do so",
+              "Because international law formally encourages every state to do so",
               "Because maintaining armed forces generates the most tax revenue"
             ],
             correct: 1
           },
           {
-            q: "In Japanese, what is \"Realism\" (リアリズム) commonly translated as, per the lecture?",
-            choices: ["理想主義, meaning idealism", "現実主義, meaning realism", "平和主義, meaning pacifism", "民主主義, meaning democracy"],
+            q: "According to Realist thinking, what typically happens when one state significantly increases its military strength?",
+            choices: [
+              "Other states usually get rid of their own militaries in response",
+              "Other states often feel less secure and build up their own strength in turn",
+              "The United Nations should automatically intervenes to reverse the buildup",
+              "Neighboring states typically would merge into a single defensive alliance"
+            ],
             correct: 1
           },
           {
             q: "What does Realism treat as an essentially constant, unchanging feature of world politics?",
             choices: [
-              "That technology and weapons never meaningfully advance",
+              "That international institutions steadily grow more powerful than states",
               "That the division of the world into states, each pursuing its own security, persists",
-              "That every war concludes within roughly a decade",
-              "That national borders never shift or change over time"
+              "That economic interdependence eventually eliminates the risk of conflict",
+              "That alliances between states remain fixed once formed"
             ],
             correct: 1
           },
@@ -843,9 +857,9 @@ const COURSES = [
             q: "What does Realism suggest a state cannot safely depend on alone to guarantee its security?",
             choices: [
               "International institutions such as the United Nations or a world government",
-              "Maintaining any armed forces of its own whatsoever",
-              "Signing any treaties or formal agreements at all",
-              "Engaging in trade relationships with other nations"
+              "Bilateral defense treaties with a single allied state",
+              "Its own domestic arms production capacity",
+              "Regional security pacts with neighboring states"
             ],
             correct: 0
           }

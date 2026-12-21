@@ -1,93 +1,161 @@
-(function () {
-  const container = document.getElementById("final-test-content");
+/*
+ * Final test page: a shuffled sample of questions drawn from every "ready"
+ * lecture across all five courses. Unlocks once all courses are complete.
+ */
 
-  if (!allCoursesComplete(COURSES)) {
-    container.innerHTML = `<div class="locked-message">The final test unlocks once you've completed all 5 courses.<br><br><a class="btn secondary" href="index.html">Return to all courses</a></div>`;
-    return;
+const finalTestContent = document.querySelector("#final-test-content");
+
+function buildLockedNotice() {
+  const counts = getTotalCounts();
+  const locked = document.createElement("div");
+  locked.className = "locked-message";
+
+  const message = document.createElement("p");
+  message.textContent = "The final test unlocks once all five courses are complete. " +
+    "You've finished " + counts.done + " of " + counts.total + " lectures so far.";
+  locked.appendChild(message);
+
+  const remaining = COURSES.filter((course) => !isCourseComplete(course));
+  if (remaining.length) {
+    const next = document.createElement("p");
+    next.textContent = "Still to do: " +
+      remaining.map((course) => "Course " + course.id).join(", ") + ".";
+    locked.appendChild(next);
   }
 
+  locked.appendChild(makeHomeLink("Home", "secondary"));
+  return locked;
+}
+
+function buildIntro() {
+  const intro = document.createElement("p");
+  intro.className = "meta";
+  intro.textContent = FINAL_TEST_LENGTH + " questions sampled at random from all five " +
+    "courses. You need " + Math.round(FINAL_TEST_PASS_THRESHOLD * 100) +
+    "% to pass. You can retake it as many times as you like — a new set of " +
+    "questions is drawn each attempt.";
+  return intro;
+}
+
+function pickQuestions() {
   const pool = collectReadyQuestions(COURSES);
+  return shuffleArray(pool).slice(0, Math.min(FINAL_TEST_LENGTH, pool.length));
+}
 
-  if (pool.length === 0) {
-    container.innerHTML = `<div class="locked-message">No quiz content has been finalized yet, so the final test isn't ready. Check back once course quiz content has been added.<br><br><a class="btn secondary" href="index.html">Return to all courses</a></div>`;
+function renderTest() {
+  finalTestContent.innerHTML = "";
+
+  const progress = loadProgress();
+  const alreadyPassed = isFinalTestPassed(progress);
+
+  if (alreadyPassed) {
+    const banner = document.createElement("div");
+    banner.className = "quiz-result pass";
+    banner.textContent = "You've already passed the final test — best score " +
+      progress.finalTest.correct + " / " + progress.finalTest.total + ".";
+    finalTestContent.appendChild(banner);
+
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    const certLink = document.createElement("a");
+    certLink.className = "btn";
+    certLink.href = "certificate.html";
+    certLink.textContent = "Get my certificate →";
+    row.appendChild(certLink);
+
+    const again = document.createElement("button");
+    again.className = "btn ghost";
+    again.type = "button";
+    again.textContent = "Take it again";
+    row.appendChild(again);
+    finalTestContent.appendChild(row);
+
+    again.addEventListener("click", () => {
+      row.remove();
+      banner.remove();
+      mountFinalTest();
+    });
     return;
   }
 
-  let questions = shuffleArray(pool).slice(0, Math.min(FINAL_TEST_LENGTH, pool.length));
-  let quizContainer, resultDiv, submitBtn;
+  finalTestContent.appendChild(buildIntro());
+  mountFinalTest();
+}
 
-  function renderTest() {
-    container.innerHTML = "";
+function mountFinalTest() {
+  const questions = pickQuestions();
 
-    if (pool.length < FINAL_TEST_LENGTH) {
-      const note = document.createElement("div");
-      note.className = "notice";
-      note.textContent = `This test currently draws from ${pool.length} finalized question${pool.length === 1 ? "" : "s"} (more will be added as remaining lecture quizzes are finalized).`;
-      container.appendChild(note);
+  const host = document.createElement("div");
+  finalTestContent.appendChild(host);
+
+  const questionsWrap = document.createElement("div");
+  host.appendChild(questionsWrap);
+  renderQuizQuestions(questions, questionsWrap);
+
+  const error = document.createElement("p");
+  error.className = "field-error";
+  error.hidden = true;
+  host.appendChild(error);
+
+  const row = document.createElement("div");
+  row.className = "btn-row";
+  const submit = document.createElement("button");
+  submit.className = "btn";
+  submit.type = "button";
+  submit.textContent = "Submit final test";
+  row.appendChild(submit);
+  host.appendChild(row);
+
+  submit.addEventListener("click", () => {
+    if (!quizAllAnswered(questions, questionsWrap)) {
+      error.hidden = false;
+      error.textContent = "Please answer every question before submitting.";
+      return;
+    }
+    error.hidden = true;
+
+    const graded = gradeQuiz(questions, questionsWrap, FINAL_TEST_PASS_THRESHOLD);
+    const outcome = recordFinalTestResult(graded.correct, graded.total);
+
+    submit.remove();
+
+    const result = document.createElement("div");
+    result.className = "quiz-result " + (outcome.passed ? "pass" : "fail");
+    result.setAttribute("role", "status");
+    result.textContent = outcome.passed
+      ? "Passed — " + graded.correct + " / " + graded.total + " correct. " +
+        "Your certificate is now available."
+      : "Not passed — " + graded.correct + " / " + graded.total + " correct. " +
+        "You need " + Math.ceil(FINAL_TEST_PASS_THRESHOLD * graded.total) +
+        " to pass. Your wrong answers are marked in red; the right answers stay " +
+        "hidden until you pass. Try again with a new set of questions.";
+    host.insertBefore(result, questionsWrap);
+
+    if (outcome.passed) {
+      const certLink = document.createElement("a");
+      certLink.className = "btn";
+      certLink.href = "certificate.html";
+      certLink.textContent = "Get my certificate →";
+      row.appendChild(certLink);
     }
 
-    const prev = getFinalTestResult();
-    resultDiv = document.createElement("div");
-    if (prev) {
-      resultDiv.className = "quiz-result " + (prev.passed ? "pass" : "fail");
-      resultDiv.textContent = prev.passed
-        ? `You already passed the final test — ${prev.score}/${prev.total} correct.`
-        : `Last attempt: ${prev.score}/${prev.total} correct — try again below.`;
-      container.appendChild(resultDiv);
-
-      if (prev.passed) {
-        const certLink = document.createElement("a");
-        certLink.className = "btn";
-        certLink.href = "certificate.html";
-        certLink.textContent = "Get Your Certificate";
-        certLink.style.marginBottom = "20px";
-        certLink.style.display = "inline-block";
-        container.appendChild(certLink);
-      }
-    }
-
-    quizContainer = document.createElement("div");
-    container.appendChild(quizContainer);
-    renderQuizQuestions(questions, quizContainer);
-
-    submitBtn = document.createElement("button");
-    submitBtn.className = "btn";
-    submitBtn.textContent = "Submit Final Test";
-    container.appendChild(submitBtn);
-
-    submitBtn.addEventListener("click", () => {
-      if (!quizAllAnswered(questions, quizContainer)) {
-        alert("Please answer every question before submitting.");
-        return;
-      }
-      const { correct, total } = gradeQuiz(questions, quizContainer);
-      const passed = correct / total >= FINAL_TEST_PASS_THRESHOLD;
-      setFinalTestResult({ passed, score: correct, total, date: new Date().toISOString() });
-
-      const outcome = document.createElement("div");
-      outcome.className = "quiz-result " + (passed ? "pass" : "fail");
-      outcome.textContent = passed
-        ? `Passed — ${correct}/${total} correct! You can now generate your certificate.`
-        : `${correct}/${total} correct — need ${Math.ceil(total * FINAL_TEST_PASS_THRESHOLD)}/${total} to pass. Review the highlighted answers, then try again.`;
-      container.insertBefore(outcome, quizContainer);
-
-      submitBtn.textContent = passed ? "Retake Final Test" : "Try Again";
-      submitBtn.onclick = () => {
-        questions = shuffleArray(pool).slice(0, Math.min(FINAL_TEST_LENGTH, pool.length));
-        renderTest();
-      };
-
-      if (passed) {
-        const certLink = document.createElement("a");
-        certLink.className = "btn";
-        certLink.href = "certificate.html";
-        certLink.textContent = "Get Your Certificate";
-        certLink.style.marginTop = "12px";
-        certLink.style.display = "inline-block";
-        container.insertBefore(certLink, quizContainer);
-      }
+    const again = document.createElement("button");
+    again.className = "btn" + (outcome.passed ? " ghost" : "");
+    again.type = "button";
+    again.textContent = outcome.passed ? "Take it again" : "Try again";
+    row.appendChild(again);
+    again.addEventListener("click", () => {
+      host.remove();
+      mountFinalTest();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
-  }
 
+    result.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+if (!isFinalTestUnlocked()) {
+  finalTestContent.appendChild(buildLockedNotice());
+} else {
   renderTest();
-})();
+}

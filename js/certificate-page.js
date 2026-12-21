@@ -1,172 +1,319 @@
-(function () {
-  const container = document.getElementById("certificate-content");
+/*
+ * Certificate page: renders a certificate to a canvas once the final test is
+ * passed, and offers a PDF (via jsPDF) or PNG download.
+ */
 
-  if (!isFinalTestPassed()) {
-    container.innerHTML = `<div class="locked-message">Your certificate unlocks once you pass the Final Test.<br><br><a class="btn secondary" href="final-test.html">Go to Final Test</a></div>`;
+const certificateContent = document.querySelector("#certificate-content");
+
+const CERT_WIDTH = 1414;   // ~A4 landscape at 120dpi
+const CERT_HEIGHT = 1000;
+
+const CERT_COLORS = {
+  cyan: "#26c2e8",
+  cyanDark: "#159fc4",
+  yellow: "#f7ca1d",
+  text: "#4c4948",
+  subtext: "#a3a8ac",
+  ink: "#35403f"
+};
+
+function formatCertificateDate(isoString) {
+  const date = isoString ? new Date(isoString) : new Date();
+  if (isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+}
+
+/* Draws `text` centred at `y`, wrapping to `maxWidth`. Returns the next y. */
+function drawWrappedCentered(ctx, text, y, maxWidth, lineHeight) {
+  const words = String(text).split(" ");
+  const lines = [];
+  let line = "";
+  words.forEach((word) => {
+    const candidate = line ? line + " " + word : word;
+    if (ctx.measureText(candidate).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  });
+  if (line) lines.push(line);
+
+  lines.forEach((entry, i) => {
+    ctx.fillText(entry, CERT_WIDTH / 2, y + i * lineHeight);
+  });
+  return y + lines.length * lineHeight;
+}
+
+function drawCertificate(canvas, name, dateString) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = CERT_WIDTH;
+  canvas.height = CERT_HEIGHT;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, CERT_WIDTH, CERT_HEIGHT);
+
+  // Outer cyan frame with a thin yellow inner rule.
+  ctx.strokeStyle = CERT_COLORS.cyan;
+  ctx.lineWidth = 14;
+  ctx.strokeRect(34, 34, CERT_WIDTH - 68, CERT_HEIGHT - 68);
+  ctx.strokeStyle = CERT_COLORS.yellow;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(60, 60, CERT_WIDTH - 120, CERT_HEIGHT - 120);
+
+  // Cyan band across the top, echoing the site header.
+  ctx.fillStyle = CERT_COLORS.cyan;
+  ctx.fillRect(60, 60, CERT_WIDTH - 120, 118);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 40px 'Noto Sans', Helvetica, Arial, sans-serif";
+  ctx.fillText("Reconstruction Learning Program", CERT_WIDTH / 2, 122);
+  ctx.font = "20px 'Noto Sans', Helvetica, Arial, sans-serif";
+  ctx.fillText(
+    "Interactive Companion  ·  Hiroshima Organization for Global Peace (HOPe)",
+    CERT_WIDTH / 2, 156
+  );
+
+  ctx.fillStyle = CERT_COLORS.ink;
+  ctx.font = "bold 66px 'Noto Sans', Helvetica, Arial, sans-serif";
+  ctx.fillText("Certificate of Completion", CERT_WIDTH / 2, 300);
+
+  ctx.fillStyle = CERT_COLORS.subtext;
+  ctx.font = "23px 'Noto Sans', Helvetica, Arial, sans-serif";
+  ctx.fillText("This certifies that", CERT_WIDTH / 2, 380);
+
+  // Learner name on a ruled line.
+  ctx.fillStyle = CERT_COLORS.ink;
+  ctx.font = "italic 62px Georgia, 'Times New Roman', serif";
+  ctx.fillText(name, CERT_WIDTH / 2, 480);
+
+  ctx.strokeStyle = CERT_COLORS.cyan;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(CERT_WIDTH / 2 - 380, 512);
+  ctx.lineTo(CERT_WIDTH / 2 + 380, 512);
+  ctx.stroke();
+
+  ctx.fillStyle = CERT_COLORS.text;
+  ctx.font = "25px 'Noto Sans', Helvetica, Arial, sans-serif";
+  const bodyEnd = drawWrappedCentered(
+    ctx,
+    "has completed all five courses of “Think about Peace — Hiroshima as a " +
+    "Starting Point,” passing every lecture quiz and the final test.",
+    570, CERT_WIDTH - 320, 40
+  );
+
+  ctx.fillStyle = CERT_COLORS.cyanDark;
+  ctx.font = "bold 22px 'Noto Sans', Helvetica, Arial, sans-serif";
+  ctx.fillText(
+    COURSES.length + " courses  ·  " + getTotalCounts().total +
+    " lectures  ·  final test passed",
+    CERT_WIDTH / 2, bodyEnd + 46
+  );
+
+  ctx.fillStyle = CERT_COLORS.subtext;
+  ctx.font = "21px 'Noto Sans', Helvetica, Arial, sans-serif";
+  ctx.fillText("Completed on " + dateString, CERT_WIDTH / 2, bodyEnd + 100);
+
+  ctx.fillStyle = CERT_COLORS.subtext;
+  ctx.font = "16px 'Noto Sans', Helvetica, Arial, sans-serif";
+  drawWrappedCentered(
+    ctx,
+    "Issued by this independent study companion. Original videos and course " +
+    "content © Hiroshima Prefecture / HOPe. This is not an official HOPe credential.",
+    CERT_HEIGHT - 128, CERT_WIDTH - 340, 26
+  );
+}
+
+function slugifyName(name) {
+  return String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "certificate";
+}
+
+function downloadPdf(canvas, name) {
+  const jsPdfNamespace = window.jspdf;
+  if (!jsPdfNamespace || !jsPdfNamespace.jsPDF) return false;
+  const doc = new jsPdfNamespace.jsPDF({
+    orientation: "landscape",
+    unit: "pt",
+    format: "a4"
+  });
+  // A4 landscape in points.
+  doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 841.89, 595.28);
+  doc.save("hope-companion-certificate-" + slugifyName(name) + ".pdf");
+  return true;
+}
+
+function downloadPng(canvas, name) {
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "hope-companion-certificate-" + slugifyName(name) + ".png";
+  link.click();
+}
+
+function renderCertificatePage() {
+  const progress = loadProgress();
+
+  if (!isCertificateUnlocked(progress)) {
+    const locked = document.createElement("div");
+    locked.className = "locked-message";
+
+    const message = document.createElement("p");
+    if (!isFinalTestUnlocked(progress)) {
+      const counts = getTotalCounts(progress);
+      message.textContent = "Your certificate unlocks after you pass the final test, " +
+        "which itself unlocks once all five courses are done (" + counts.done + " of " +
+        counts.total + " lectures complete).";
+    } else {
+      message.textContent = "All five courses are done — pass the final test and your " +
+        "certificate will appear here.";
+    }
+    locked.appendChild(message);
+
+    if (isFinalTestUnlocked(progress)) {
+      const link = document.createElement("a");
+      link.className = "btn secondary";
+      link.href = "final-test.html";
+      link.textContent = "Go to the Final Test →";
+      locked.appendChild(link);
+    } else {
+      locked.appendChild(makeHomeLink("Home", "secondary"));
+    }
+
+    certificateContent.appendChild(locked);
     return;
   }
 
-  const CANVAS_W = 1400;
-  const CANVAS_H = 990;
+  const dateString = formatCertificateDate(
+    progress.finalTest ? progress.finalTest.passedAt : null
+  );
 
-  const identity = getIdentity();
-  if (identity) {
-    renderCertificate(identity);
-  } else {
-    renderRegistration();
+  const intro = document.createElement("p");
+  intro.className = "meta";
+  intro.textContent = "Enter the name you'd like on your certificate, then download it " +
+    "as a PDF or an image.";
+  certificateContent.appendChild(intro);
+
+  /* --- name form --- */
+  const form = document.createElement("form");
+  form.className = "name-form";
+
+  const label = document.createElement("label");
+  label.setAttribute("for", "learner-name");
+  label.textContent = "Your name";
+  label.style.fontSize = "0.9rem";
+  form.appendChild(label);
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.id = "learner-name";
+  input.placeholder = "e.g. Amelie Ogasawara";
+  input.maxLength = 60;
+  input.value = getLearnerName(progress);
+  form.appendChild(input);
+
+  const save = document.createElement("button");
+  save.className = "btn";
+  save.type = "submit";
+  save.textContent = "Update certificate";
+  form.appendChild(save);
+
+  certificateContent.appendChild(form);
+
+  const error = document.createElement("p");
+  error.className = "field-error";
+  error.hidden = true;
+  certificateContent.appendChild(error);
+
+  /* --- canvas preview --- */
+  const preview = document.createElement("div");
+  preview.className = "certificate-preview";
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("role", "img");
+  preview.appendChild(canvas);
+  certificateContent.appendChild(preview);
+
+  /* --- downloads --- */
+  const row = document.createElement("div");
+  row.className = "btn-row";
+
+  const pdfButton = document.createElement("button");
+  pdfButton.className = "btn";
+  pdfButton.type = "button";
+  pdfButton.textContent = "Download PDF";
+  row.appendChild(pdfButton);
+
+  const pngButton = document.createElement("button");
+  pngButton.className = "btn secondary";
+  pngButton.type = "button";
+  pngButton.textContent = "Download PNG";
+  row.appendChild(pngButton);
+
+  row.appendChild(makeHomeLink("Home", "ghost"));
+
+  certificateContent.appendChild(row);
+
+  const pdfNote = document.createElement("p");
+  pdfNote.className = "field-error";
+  pdfNote.hidden = true;
+  certificateContent.appendChild(pdfNote);
+
+  function currentName() {
+    return input.value.trim();
   }
 
-  function renderRegistration() {
-    container.innerHTML = `
-      <div class="notice">
-        Enter your email and the name you'd like printed on your certificate. This is a one-time step —
-        once submitted, this browser is permanently linked to that name so a new certificate can't be
-        minted under a different name later.
-      </div>
-      <div class="name-form">
-        <label for="reg-email">Email:</label>
-        <input type="email" id="reg-email" placeholder="you@example.com" />
-      </div>
-      <div class="name-form">
-        <label for="reg-name">Full name for certificate:</label>
-        <input type="text" id="reg-name" placeholder="Your full name" />
-      </div>
-      <button id="create-cert-btn" class="btn">Create My Certificate</button>
-    `;
-
-    document.getElementById("create-cert-btn").addEventListener("click", () => {
-      const email = document.getElementById("reg-email").value.trim();
-      const name = document.getElementById("reg-name").value.trim();
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (!emailPattern.test(email)) {
-        alert("Please enter a valid email address.");
-        return;
-      }
-      if (!name) {
-        alert("Please enter your name.");
-        return;
-      }
-
-      setIdentity({ email, name, date: new Date().toISOString() });
-      renderCertificate(getIdentity());
-    });
+  function paint() {
+    const name = currentName() || "Your name here";
+    canvas.setAttribute("aria-label", "Certificate of completion for " + name);
+    drawCertificate(canvas, name, dateString);
   }
 
-  function renderCertificate(identity) {
-    container.innerHTML = `
-      <div class="quiz-result pass">Certificate registered to ${escapeHtml(identity.name)} (${escapeHtml(identity.email)})</div>
-      <div class="certificate-preview">
-        <canvas id="cert-canvas" width="${CANVAS_W}" height="${CANVAS_H}"></canvas>
-      </div>
-      <button id="download-pdf-btn" class="btn">Download as PDF</button>
-      <p class="text-link-reset">This certificate is permanently linked to the name and email registered on this device/browser. It's a lightweight safeguard against generating multiple certificates under different names, not a full account system — it does not carry over to another browser or device.</p>
-    `;
-
-    const canvas = document.getElementById("cert-canvas");
-    const ctx = canvas.getContext("2d");
-    drawCertificate(ctx, identity.name);
-
-    document.getElementById("download-pdf-btn").addEventListener("click", () => {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [CANVAS_W, CANVAS_H] });
-      const imgData = canvas.toDataURL("image/png");
-      pdf.addImage(imgData, "PNG", 0, 0, CANVAS_W, CANVAS_H);
-      const nameForFile = identity.name.replace(/[^a-z0-9]+/gi, "_");
-      pdf.save(`HOPe_Reconstruction_Learning_Certificate_${nameForFile}.pdf`);
-    });
+  function requireName() {
+    if (currentName()) {
+      error.hidden = true;
+      return true;
+    }
+    error.hidden = false;
+    error.textContent = "Please enter a name before downloading.";
+    input.focus();
+    return false;
   }
 
-  function escapeHtml(str) {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
-  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    setLearnerName(currentName());
+    error.hidden = true;
+    paint();
+  });
 
-  function drawCertificate(ctx, name) {
-    const displayName = name.trim();
+  input.addEventListener("input", paint);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+  pdfButton.addEventListener("click", () => {
+    if (!requireName()) return;
+    setLearnerName(currentName());
+    paint();
+    if (!downloadPdf(canvas, currentName())) {
+      pdfNote.hidden = false;
+      pdfNote.textContent = "The PDF library couldn't be loaded (it comes from a CDN, " +
+        "so this needs an internet connection). Use Download PNG instead.";
+    } else {
+      pdfNote.hidden = true;
+    }
+  });
 
-    // Outer border
-    ctx.strokeStyle = "#0f3a5f";
-    ctx.lineWidth = 10;
-    ctx.strokeRect(30, 30, CANVAS_W - 60, CANVAS_H - 60);
+  pngButton.addEventListener("click", () => {
+    if (!requireName()) return;
+    setLearnerName(currentName());
+    paint();
+    downloadPng(canvas, currentName());
+  });
 
-    // Inner gold border
-    ctx.strokeStyle = "#c8973a";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(55, 55, CANVAS_W - 110, CANVAS_H - 110);
+  paint();
+}
 
-    ctx.textAlign = "center";
-
-    ctx.fillStyle = "#5c6b77";
-    ctx.font = "26px 'Helvetica Neue', Arial, sans-serif";
-    ctx.fillText("HOPe RECONSTRUCTION LEARNING PROGRAM — INTERACTIVE COMPANION", CANVAS_W / 2, 160);
-
-    ctx.fillStyle = "#0f3a5f";
-    ctx.font = "bold 64px Georgia, 'Times New Roman', serif";
-    ctx.fillText("Certificate of Completion", CANVAS_W / 2, 250);
-
-    ctx.strokeStyle = "#c8973a";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(CANVAS_W / 2 - 140, 285);
-    ctx.lineTo(CANVAS_W / 2 + 140, 285);
-    ctx.stroke();
-
-    ctx.fillStyle = "#22303c";
-    ctx.font = "28px 'Helvetica Neue', Arial, sans-serif";
-    ctx.fillText("This certifies that", CANVAS_W / 2, 370);
-
-    ctx.fillStyle = "#0f3a5f";
-    ctx.font = "italic bold 56px Georgia, 'Times New Roman', serif";
-    ctx.fillText(displayName, CANVAS_W / 2, 450);
-
-    ctx.strokeStyle = "#dde3e8";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(CANVAS_W / 2 - 260, 472);
-    ctx.lineTo(CANVAS_W / 2 + 260, 472);
-    ctx.stroke();
-
-    ctx.fillStyle = "#22303c";
-    ctx.font = "24px 'Helvetica Neue', Arial, sans-serif";
-    wrapText(
-      ctx,
-      "has successfully completed all five courses and the final assessment of the Reconstruction Learning Program interactive companion, based on the video series published by the Hiroshima Organization for Global Peace (HOPe).",
-      CANVAS_W / 2, 530, 900, 34
-    );
-
-    const dateStr = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-    ctx.font = "22px 'Helvetica Neue', Arial, sans-serif";
-    ctx.fillStyle = "#5c6b77";
-    ctx.fillText(`Date: ${dateStr}`, CANVAS_W / 2, 700);
-
-    ctx.font = "16px 'Helvetica Neue', Arial, sans-serif";
-    ctx.fillStyle = "#8fa4b3";
-    wrapText(
-      ctx,
-      "This is a certificate of completion for an independent study companion and is not an official credential issued by Hiroshima Prefecture or HOPe.",
-      CANVAS_W / 2, 900, 1000, 22
-    );
-  }
-
-  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-    const words = text.split(" ");
-    let line = "";
-    let lines = [];
-    words.forEach((word) => {
-      const testLine = line + word + " ";
-      if (ctx.measureText(testLine).width > maxWidth && line !== "") {
-        lines.push(line);
-        line = word + " ";
-      } else {
-        line = testLine;
-      }
-    });
-    lines.push(line);
-    lines.forEach((l, i) => ctx.fillText(l.trim(), x, y + i * lineHeight));
-  }
-})();
+renderCertificatePage();

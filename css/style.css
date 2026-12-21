@@ -1,341 +1,846 @@
+/* ==========================================================================
+   HOPe Reconstruction Learning Program — Interactive Companion
+   Palette and shapes carried over from the original hand-built design:
+   cyan header, yellow accent, 6px radius, white cards with a pale cyan hover.
+   ========================================================================== */
+
 :root {
-  --navy: #0f3a5f;
-  --navy-dark: #0a2740;
-  --blue: #1c6ea4;
-  --gold: #c8973a;
-  --bg: #f5f7f9;
-  --card-bg: #ffffff;
-  --text: #22303c;
-  --muted: #5c6b77;
-  --border: #dde3e8;
-  --green: #2e7d4f;
-  --red: #b3413a;
-  --radius: 6px;
+    /* --- original palette --- */
+    --cyan: #26c2e8;
+    --bg: white;
+    --header: #26c2e8;
+    --headerText: white;
+    --yellow: #f7ca1d;
+    --black: #111111;
+    --gray: #a3a8ac;
+    --white: #ffffff;
+    --text: #4c4948;
+    --subtext: #a3a8ac;
+    --radius: 6px;
+    --card-bg: var(--white);
+    --card-bg-hover: #f2fcff;
+    --status: #99d0de;
+    --border: #e6ebee;
+
+    /* --- derived / semantic tokens --- */
+    --cyan-dark: #159fc4;
+    --cyan-darker: #0f7f9e;
+    --cyan-soft: #f2fcff;
+    --cyan-line: #bfe9f5;
+    --ink: #35403f;
+    --blue: var(--cyan-dark);
+    --navy: #35403f;
+    --navy-dark: #2f3a3a;
+    --muted: var(--subtext);
+    --green: #1c8158;
+    --green-soft: #e8f6ee;
+    --red: #c0392b;
+    --red-soft: #fdecea;
+    --radius-lg: 10px;
+    --shadow: 0 1px 2px rgba(15, 58, 95, 0.06);
+    --shadow-lift: 0 10px 24px rgba(38, 194, 232, 0.18);
+    /*  Narrower shell, so the text fills the page instead of sitting in a thin
+        column inside a much wider one. No images here to take up the slack. */
+    --container: 980px;
 }
 
-* { box-sizing: border-box; }
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
 body {
-  margin: 0;
-  font-family: "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.55;
+    margin: 0;
+    font-family: "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-a { color: var(--blue); }
+h1, h2, h3 { color: var(--ink); }
+
+a { color: var(--cyan-dark); }
+a:visited { color: var(--cyan-dark); }
+
+:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- header --- */
 
 .site-header {
-  background: var(--navy);
-  color: #fff;
-  padding: 0;
+    margin: 10px 2% 0;
+    background-color: var(--header);
+    color: var(--headerText);
+    padding: 5px 0;
+    border-radius: var(--radius);
 }
 
+/*  Deliberately outside the page shell — the brand and nav spread across the
+    full bar instead of being pinned to the 980px column. */
 .site-header .header-inner {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 18px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
+    max-width: none;
+    margin: 0;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .site-header .brand {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #fff;
-  text-decoration: none;
-  letter-spacing: 0.02em;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--headerText);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
 }
 
+.site-header .brand:visited { color: var(--headerText); }
+
 .site-header .brand small {
-  display: block;
-  font-weight: 400;
-  font-size: 0.72rem;
-  color: #b9cbdc;
-  letter-spacing: 0.04em;
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--headerText);
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+    opacity: 0.95;
+}
+
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 36px;
 }
 
 .site-header nav a {
-  color: #dce8f2;
-  text-decoration: none;
-  margin-left: 20px;
-  font-size: 0.92rem;
+    color: var(--headerText);
+    font-weight: 800;
+    text-decoration: none;
+    font-size: 1.1rem;
+    padding: 4px 2px;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.site-header nav a:hover { color: #fff; text-decoration: underline; }
+.site-header nav a:visited { color: var(--headerText); }
+.site-header nav a:hover { color: var(--yellow); }
+.site-header nav a[aria-current="page"] { border-bottom-color: var(--yellow); }
+
+/* ----------------------------------------------------------------- hero --- */
 
 .hero {
-  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
-  color: #fff;
-  padding: 48px 24px;
+    color: var(--text);
+    margin: 0 auto;
+    padding: 52px 28px 16px;
+    max-width: var(--container);
+    width: 100%;
+    text-align: center;
 }
 
+/*  No inner cap — the headline and intro span the full shell width. */
 .hero-inner {
-  max-width: 1080px;
-  margin: 0 auto;
+    max-width: none;
+    margin: 0 auto;
 }
 
 .hero h1 {
-  margin: 0 0 10px;
-  font-size: 1.9rem;
+    margin: 0;
+    font-size: clamp(2.3rem, 5.4vw, 3.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
 }
 
 .hero p {
-  margin: 0;
-  color: #cfe0ee;
-  max-width: 640px;
+    margin: 16px auto 0;
+    max-width: none;
+    color: var(--subtext);
 }
 
+/* ----------------------------------------------------------------- main --- */
+
 main {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 32px 24px 64px;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 8px 28px 64px;
+    width: 100%;
+    flex: 1 0 auto;
+}
+
+/*  Page titles on the course / final test / certificate pages: centred and a
+    size up, so it's obvious at a glance which page you're on. */
+main h1 {
+    text-align: center;
+    font-size: clamp(1.9rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+    margin: 50px 0 20px;
+}
+
+.page-head {
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+/*  "COURSE 3" at the top of a course page. This is the only thing telling you
+    which course you're in, so it's a filled pill rather than a faint label.
+    Uses the darkest cyan so white text on it stays legible (4.6:1). */
+.page-head .course-eyebrow {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text);
+    padding: 5px 20px;
+    margin-bottom: 14px;
+}
+
+/*  End-of-page home action, always present at the bottom of a course page. */
+.page-end {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
 }
 
 .notice {
-  background: #fff9ec;
-  border: 1px solid #eeddb0;
-  color: #7a5c14;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  font-size: 0.9rem;
-  margin-bottom: 24px;
+    background: #fff9ec;
+    border: 1px solid #eeddb0;
+    color: #7a5c14;
+    padding: 14px 22px;
+    border-radius: var(--radius);
+    /*  Spans the shell like everything else; text stays left-aligned so the
+        small print still scans cleanly. */
+    font-size: 0.85rem;
+    margin: 8px auto 32px;
+    max-width: none;
 }
 
+.notice a { color: #7a5c14; }
+
+/*  Shown only when the page is opened as file:// — see warnIfFileProtocol(). */
+.notice-warn {
+    background: var(--red-soft);
+    border-color: #f0c2bc;
+    color: #8d2f22;
+    text-align: left;
+    font-weight: 600;
+}
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 40px 0 8px;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+}
+
+/*  Small yellow rule under the section heading. */
+.section-head h2::after {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 3px;
+    background: var(--yellow);
+    border-radius: 2px;
+    margin-top: 7px;
+}
+
+.section-head .section-note {
+    font-size: 0.85rem;
+    color: var(--subtext);
+}
+
+/* ---------------------------------------------------------------- cards --- */
+
 .course-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-  margin: 24px 0 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 20px 0 40px;
 }
 
 .card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  box-shadow: 0 1px 2px rgba(15, 58, 95, 0.06);
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
 }
 
 .card h3 {
-  margin: 0 0 8px;
-  font-size: 1.05rem;
-  color: var(--navy);
+    margin: 0 0 8px;
+    font-size: 1.05rem;
 }
 
 .card .meta {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-bottom: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 14px;
 }
 
-.progress-bar {
-  height: 8px;
-  background: #e7edf1;
-  border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: 14px;
+/*  The whole card is the button. Unlocked cards render as <a>, locked ones
+    as an inert <div>, so hover/press affordances only appear when clickable. */
+.course-card {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease,
+                transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.progress-bar > div {
-  height: 100%;
-  background: var(--blue);
+.course-card:visited { color: inherit; }
+
+.course-card:hover,
+.course-card:focus-visible {
+    background: var(--card-bg-hover);
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
 }
+
+.course-card:active { transform: translateY(0); box-shadow: var(--shadow); }
+
+.course-card.locked {
+    cursor: not-allowed;
+    background: #fbfcfc;
+    border-color: var(--border);
+    transform: none;
+    box-shadow: none;
+}
+
+.course-card .course-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-dark);
+    margin-bottom: 6px;
+}
+
+.course-card.locked .course-eyebrow { color: var(--gray); }
+
+.course-card h3 { flex: 0 0 auto; }
+.course-card.locked h3 { color: #8a9296; }
+
+/*  Pushed to the bottom of the card so the bars line up across a row,
+    whatever the title length. */
+.course-card progress.progress-bar { margin-top: auto; }
+
+.course-card .card-foot {
+    padding-top: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--cyan-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.course-card .card-foot .arrow { transition: transform 0.15s ease; }
+.course-card:hover .card-foot .arrow { transform: translateX(4px); }
+
+.course-card.locked .card-foot {
+    color: var(--gray);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------- status + badges --- */
+
+.progress-status {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text);
+    background-color: var(--status);
+    border-radius: 999px;
+    padding: 2px 10px;
+    width: fit-content;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.progress-status.locked { background: #eceff1; color: #7a8a94; }
+.progress-status.not-started { background: #eef6f9; color: #5b7c88; }
+/*  Yellow reads as "in flight" and gives the grid a warm accent. */
+.progress-status.in-progress { background: #fdf1cd; color: #7a5c14; }
+.progress-status.complete { background: var(--green-soft); color: var(--green); }
 
 .badge {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .badge.locked { background: #eceff1; color: #7a8a94; }
-.badge.unlocked { background: #e6f0f8; color: var(--blue); }
-.badge.complete { background: #e3f3e9; color: var(--green); }
+.badge.unlocked { background: #d9f2fa; color: var(--cyan-darker); }
+.badge.complete { background: var(--green-soft); color: var(--green); }
 .badge.pending { background: #fdf3e2; color: #9a6b13; }
 
-.btn {
-  display: inline-block;
-  background: var(--blue);
-  color: #fff;
-  text-decoration: none;
-  padding: 9px 18px;
-  border-radius: var(--radius);
-  font-size: 0.9rem;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
+/* ------------------------------------------------------------- progress --- */
+
+.bar-header {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--subtext);
+    margin-bottom: 8px;
 }
 
-.btn:hover { background: var(--navy); }
+.progress-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+}
+
+.progress-row progress { flex: 1 1 auto; }
+
+.progress-row .progress-count {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--cyan-darker);
+    white-space: nowrap;
+}
+
+progress {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 10px;
+    border: none;
+    border-radius: 999px;
+    background: #e7edf1;
+    overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+    background: #e7edf1;
+    border-radius: 999px;
+}
+
+progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--cyan) 0%, var(--cyan-dark) 100%);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+progress::-moz-progress-bar {
+    background: var(--cyan);
+    border-radius: 999px;
+}
+
+progress.progress-bar {
+    height: 8px;
+    margin-bottom: 14px;
+}
+
+/* --------------------------------------------------------------- buttons --- */
+
+.btn {
+    display: inline-block;
+    background: var(--cyan);
+    color: #fff;
+    text-decoration: none;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 2px solid var(--cyan);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:visited { color: #fff; }
+.btn:hover { background: var(--cyan-dark); border-color: var(--cyan-dark); }
 
 .btn.secondary {
-  background: transparent;
-  color: var(--blue);
-  border: 1px solid var(--blue);
+    background: transparent;
+    color: var(--cyan-dark);
+    border-color: var(--cyan);
 }
 
-.btn.secondary:hover { background: #eef5fa; }
+.btn.secondary:visited { color: var(--cyan-dark); }
+.btn.secondary:hover { background: var(--cyan-soft); color: var(--cyan-darker); }
 
-.btn:disabled {
-  background: #ccd3d8;
-  cursor: not-allowed;
+.btn.ghost {
+    background: transparent;
+    color: var(--subtext);
+    border-color: var(--border);
 }
 
-.btn:disabled:hover { background: #ccd3d8; }
+.btn.ghost:hover { background: #f6f8f9; color: var(--text); border-color: var(--gray); }
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    background: #e8ecee;
+    border-color: #e8ecee;
+    color: #9aa4a8;
+    cursor: not-allowed;
+}
+
+.btn:disabled:hover,
+.btn[aria-disabled="true"]:hover {
+    background: #e8ecee;
+    border-color: #e8ecee;
+}
+
+.btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn.with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn .icon {
+    display: inline-flex;
+    width: 1.05em;
+    height: 1.05em;
+    flex: 0 0 auto;
+}
+
+.btn .icon svg { width: 100%; height: 100%; }
+
+/* ---------------------------------------------------------- final-test card --- */
+
+/*  Same "whole box is the button" treatment as the course cards, but wider. */
+.wide-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.wide-card h3 { margin-bottom: 2px; }
+.wide-card .meta { margin-bottom: 0; }
+
+a.wide-card { text-decoration: none; color: inherit; }
+a.wide-card:visited { color: inherit; }
+
+a.wide-card:hover,
+a.wide-card:focus-visible {
+    background: var(--card-bg-hover);
+    border-color: var(--cyan);
+    box-shadow: var(--shadow-lift);
+}
+
+.wide-card.locked {
+    cursor: not-allowed;
+    background: #fbfcfc;
+}
+
+.wide-card.locked h3 { color: #8a9296; }
+
+/* ------------------------------------------------------------ video block --- */
 
 .video-block {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 20px;
-  overflow: hidden;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
 }
 
+.video-block.current { border-color: var(--cyan-line); }
+.video-block.complete { border-color: #d3ecdf; }
+
+/*  Centred column rather than title-left / badge-right: at full width the two
+    ends drifted so far apart it was hard to tell which lecture you were in. */
 .video-block .video-head {
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+    padding: 20px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
 }
 
 .video-block .video-head h3 {
-  margin: 0;
-  font-size: 1rem;
-  color: var(--navy);
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.25;
 }
 
-.video-block.locked .video-head { opacity: 0.55; }
+.video-block .video-head .video-index {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--cyan-darker);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.video-block.locked .video-head { opacity: 0.6; }
 
 .video-body { padding: 0 20px 20px; }
 
 .video-frame-wrap {
-  position: relative;
-  width: 100%;
-  padding-top: 56.25%;
-  background: #000;
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-bottom: 16px;
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 16px;
 }
+
+.video-fallback {
+    font-size: 0.8rem;
+    color: var(--subtext);
+    margin: -6px 0 16px;
+}
+
+.video-fallback a { color: var(--cyan-dark); }
 
 .video-frame-wrap iframe {
-  position: absolute;
-  top: 0; left: 0; width: 100%; height: 100%;
-  border: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
 }
 
+.quiz-heading {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-align: center;
+    margin: 50px 0 18px;
+}
+
+/*  Short yellow rule under the label — marks where the quiz starts. */
+.quiz-heading::after {
+    content: "";
+    display: block;
+    width: 46px;
+    height: 3px;
+    background: var(--yellow);
+    border-radius: 2px;
+    margin: 10px auto 0;
+}
+
+/* ------------------------------------------------------------------ quiz --- */
+
 .quiz-question {
-  margin-bottom: 18px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
 }
 
 .quiz-question:last-of-type { border-bottom: none; }
 
 .quiz-question p.q-text {
-  font-weight: 600;
-  margin: 0 0 10px;
+    font-weight: 600;
+    margin: 0 0 10px;
 }
 
 .quiz-question label {
-  display: block;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 6px;
-  cursor: pointer;
-  font-size: 0.92rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.quiz-question label:hover { background: #f4f8fa; }
+/*  Hover and "currently selected" only apply while the quiz is still open.
+    Once graded, the question carries .graded and these stop matching, so the
+    green/red verdict can't be overridden by the blue selected state — which is
+    what used to happen, since :has(input:checked) outranked .correct. */
+.quiz-question:not(.graded) label:hover {
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
+}
 
-.quiz-question label.correct { border-color: var(--green); background: #eaf6ee; }
-.quiz-question label.incorrect { border-color: var(--red); background: #fbebe9; }
+.quiz-question:not(.graded) label:has(input:checked) {
+    border-color: var(--cyan);
+    background: var(--cyan-soft);
+}
+
+.quiz-question label input { margin-top: 4px; accent-color: var(--cyan-dark); }
+
+/*  Graded verdicts. Green marks the right answer every time; red appears only
+    on a wrong answer the learner actually picked. */
+.quiz-question.graded label { cursor: default; }
+
+.quiz-question.graded label.correct {
+    border-color: var(--green);
+    background: var(--green-soft);
+    font-weight: 600;
+}
+
+.quiz-question.graded label.incorrect {
+    border-color: var(--red);
+    background: var(--red-soft);
+}
 
 .quiz-result {
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  font-weight: 600;
-  margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    margin-bottom: 16px;
 }
 
-.quiz-result.pass { background: #e3f3e9; color: var(--green); }
-.quiz-result.fail { background: #fbebe9; color: var(--red); }
+.quiz-result.pass { background: var(--green-soft); color: var(--green); }
+.quiz-result.fail { background: var(--red-soft); color: var(--red); }
+.quiz-result.info { background: var(--cyan-soft); color: var(--cyan-darker); }
+
+.field-error {
+    color: var(--red);
+    font-size: 0.85rem;
+    margin: 0 0 10px;
+}
+
+/* ---------------------------------------------------------------- footer --- */
 
 footer.site-footer {
-  background: var(--navy-dark);
-  color: #b9cbdc;
-  padding: 28px 24px;
-  font-size: 0.82rem;
-  margin-top: 48px;
+    background: var(--navy-dark);
+    color: #d3dcda;
+    padding: 28px 24px;
+    font-size: 0.82rem;
+    margin-top: 48px;
+    flex: 0 0 auto;
 }
 
+/*  Also outside the page shell, to match the header bar. */
 footer.site-footer .footer-inner {
-  max-width: 1080px;
-  margin: 0 auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 8px;
 }
 
-footer.site-footer a { color: #dce8f2; }
+footer.site-footer p { margin: 0 0 8px; }
+footer.site-footer p:last-child { margin-bottom: 0; }
+footer.site-footer a { color: #ffffff; }
+footer.site-footer a:visited { color: #ffffff; }
 
 .text-link-reset {
-  font-size: 0.78rem;
-  color: #8fa4b3;
+    font-size: 0.78rem;
+    color: #a9b6b4;
 }
 
+/*  Yellow is legible here in a way it never is on white. Needs to outrank
+    `footer.site-footer a`, hence the longer selector. */
+footer.site-footer .text-link-reset a,
+footer.site-footer .text-link-reset a:visited { color: var(--yellow); }
+
+/* ----------------------------------------------------------- certificate --- */
+
 .certificate-preview {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: #fff;
-  display: flex;
-  justify-content: center;
-  padding: 16px;
-  margin: 24px 0;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    margin: 24px 0;
 }
 
 .certificate-preview canvas {
-  max-width: 100%;
-  height: auto;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
 }
 
 .name-form {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
 }
 
 .name-form input[type="text"] {
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 0.95rem;
-  min-width: 240px;
+    padding: 9px 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    min-width: 260px;
+}
+
+.name-form input[type="text"]:focus {
+    border-color: var(--cyan);
+    outline: none;
 }
 
 .locked-message {
-  background: #eef2f5;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  text-align: center;
-  color: var(--muted);
+    background: #f6f8f9;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
 }
+
+.locked-message p { margin: 0 0 12px; }
+.locked-message p:last-child { margin-bottom: 0; }
+
+/* ------------------------------------------------------------ breadcrumb --- */
 
 .breadcrumb {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-bottom: 18px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 20px 0 18px;
 }
 
-.breadcrumb a { color: var(--blue); text-decoration: none; }
+.breadcrumb a { color: var(--cyan-dark); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* ----------------------------------------------------------- responsive --- */
+
+@media (max-width: 720px) {
+    .site-header .header-inner { padding: 14px 18px; }
+    .site-header .brand { font-size: 1.4rem; }
+    .site-header nav { gap: 6px 20px; }
+    .site-header nav a { font-size: 1rem; }
+    .hero { padding: 28px 18px 4px; }
+    main { padding: 8px 18px 48px; }
+    .notice { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+    .course-card:hover { transform: none; }
+}
