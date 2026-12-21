@@ -114,14 +114,14 @@ const COURSES = [
             correct: 1
           },
           {
-            q: "How did Tsuboi describe his emotional reaction when President Obama embraced him during the Hiroshima visit?",
+            q: "Badly burned and believing he was about to die, what did Tsuboi do in the moments after the bombing?",
             choices: [
-              "He felt largely unaffected by the gesture",
-              "He reacted with visible anger at the moment",
-              "He was moved to tears by the encounter",
-              "He politely declined the president's embrace"
+              "He ran to the train station to try to leave the city",
+              "He scratched a message on the ground with a stone saying that Tsuboi had died there",
+              "He hid in a nearby air-raid shelter until rescuers arrived",
+              "He returned to his school to search for his classmates"
             ],
-            correct: 2
+            correct: 1
           }
         ]
       },
@@ -152,14 +152,14 @@ const COURSES = [
             correct: 1
           },
           {
-            q: "Roughly how many American POWs did Mori's decades of research eventually identify as bombing victims?",
+            q: "How did Mori react when President Obama embraced him during the 2016 Hiroshima visit?",
             choices: [
-              "About two American prisoners of war",
-              "About twelve American prisoners of war",
-              "About forty American prisoners of war",
-              "About one hundred American prisoners of war"
+              "He felt largely unaffected by the gesture",
+              "He reacted with visible anger at the moment",
+              "He was moved to tears by the encounter",
+              "He politely declined the president's embrace"
             ],
-            correct: 1
+            correct: 2
           },
           {
             q: "After identifying the American victims, what did Mori go on to do?",
@@ -222,10 +222,10 @@ const COURSES = [
           {
             q: "What internal problem weakened Japan's anti-nuclear peace movement during this period?",
             choices: [
-              "A complete lack of public support for the cause",
-              "Factional splits between rival political parties, like socialists and communists",
-              "A blanket government ban on any form of protest",
-              "Its total isolation from any international peace movement"
+              "A complete lack of public support, which left the movement without members or funding to continue its campaigns",
+              "Conflict between the Socialist Party and the Communist Party, which divided and disrupted the peace movement as party agendas took priority",
+              "A blanket government ban on protest, which forced the movement to stop holding public rallies and meetings",
+              "Its total isolation from international peace groups, which prevented it from gaining support beyond Japan"
             ],
             correct: 1
           },
